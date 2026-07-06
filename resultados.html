@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Painel de Resultados</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Rubik+Dirt&family=Special+Gothic+Condensed+One&display=swap" rel="stylesheet" />
+
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    :root {
+      --brown-dk: #3E2108;
+      --brown-md: #6B3E1A;
+      --brown-lt: #9C6332;
+      --gold:     #C48B28;
+      --ink:      #2C1506;
+      --paper:    #F0E4CC;
+    }
+
+    html, body {
+      min-height: 100%;
+    }
+
+    body {
+      background: url('bg-papel.jpg') center center / cover fixed, #000;
+      font-family: 'Special Gothic Condensed One', sans-serif;
+      color: var(--ink);
+      padding: 32px 24px 48px;
+    }
+
+    h1 {
+      font-family: 'Rubik Dirt', sans-serif;
+      font-size: clamp(2rem, 6vw, 3.2rem);
+      text-align: center;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--brown-dk);
+      margin-bottom: 8px;
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 12px 0 28px;
+      color: var(--brown-md);
+      opacity: .5;
+    }
+    .divider::before, .divider::after {
+      content: '';
+      flex: 1;
+      height: 1.5px;
+      background: var(--brown-md);
+    }
+
+    .status {
+      text-align: center;
+      font-size: .9rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--brown-lt);
+      margin-bottom: 24px;
+    }
+
+    /* ── CARDS DE MÚSICA ──────────────────────────────────── */
+    .music-card {
+      background: rgba(240,228,204,.72);
+      border: 1.5px solid rgba(107,62,26,.3);
+      border-radius: 10px;
+      padding: 18px 20px;
+      margin-bottom: 12px;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .song-name {
+      font-size: clamp(1.2rem, 3vw, 1.6rem);
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--ink);
+      flex: 1;
+    }
+
+    .vote-count {
+      font-size: 1rem;
+      color: var(--brown-lt);
+      white-space: nowrap;
+    }
+
+    .bar-track {
+      background: rgba(60,30,5,.1);
+      border: 1px solid rgba(107,62,26,.25);
+      border-radius: 999px;
+      height: 22px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--brown-md);
+      transition: width 1s cubic-bezier(.4,0,.2,1);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 8px;
+    }
+    .bar-fill.gold { background: var(--brown-dk); }
+    .bar-fill.zero { background: rgba(107,62,26,.2); min-width: 3%; }
+    .bar-pct {
+      font-size: .75rem;
+      font-weight: 700;
+      color: rgba(255,255,255,.9);
+    }
+
+    .card-btns {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 12px 10px;
+      font-family: 'Special Gothic Condensed One', sans-serif;
+      font-size: .9rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--paper);
+      background: var(--brown-dk);
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: opacity .1s;
+      -webkit-appearance: none;
+    }
+    .btn:active { opacity: .7; }
+    .btn.secondary { background: var(--brown-md); }
+
+    /* ── MODAL ──────────────────────────────────────────────── */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(30,10,0,.72);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .modal-overlay.open { display: flex; }
+
+    .modal-box {
+      background: var(--paper);
+      border-radius: 12px;
+      padding: 28px 24px 22px;
+      width: 100%;
+      max-width: 480px;
+      max-height: 80vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .modal-title {
+      font-family: 'Rubik Dirt', sans-serif;
+      font-size: 1.5rem;
+      text-transform: uppercase;
+      color: var(--brown-dk);
+      text-align: center;
+      margin-bottom: 4px;
+    }
+
+    .modal-subtitle {
+      font-size: .85rem;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      color: var(--brown-lt);
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .modal-body {
+      overflow-y: auto;
+      flex: 1;
+      margin-bottom: 18px;
+    }
+
+    .name-item {
+      font-size: 1.1rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--ink);
+      padding: 9px 12px;
+      background: rgba(107,62,26,.08);
+      border-radius: 5px;
+      margin-bottom: 6px;
+    }
+
+    .sorteado {
+      font-family: 'Rubik Dirt', sans-serif;
+      font-size: clamp(2.2rem, 8vw, 3.2rem);
+      text-transform: uppercase;
+      color: var(--brown-dk);
+      text-align: center;
+      line-height: 1.1;
+      padding: 16px 0 8px;
+      animation: popIn .4s cubic-bezier(.34,1.56,.64,1);
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(.7); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+
+    .empty {
+      text-align: center;
+      font-size: .95rem;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--brown-lt);
+      padding: 24px 0;
+    }
+
+    .btn-refresh {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      padding: 12px 20px;
+      font-family: 'Special Gothic Condensed One', sans-serif;
+      font-size: .85rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--paper);
+      background: var(--brown-dk);
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      opacity: .7;
+      transition: opacity .2s;
+      -webkit-appearance: none;
+    }
+    .btn-refresh:hover { opacity: 1; }
+  </style>
+</head>
+<body>
+
+  <h1>Resultado</h1>
+  <div class="divider">✦</div>
+  <p class="status" id="status">Carregando...</p>
+  <div id="lista"></div>
+
+  <button class="btn-refresh" onclick="carregar()">↺ Atualizar</button>
+
+  <!-- Modal -->
+  <div class="modal-overlay" id="modal" onclick="fecharModal(event)">
+    <div class="modal-box">
+      <p class="modal-title" id="modal-title"></p>
+      <p class="modal-subtitle" id="modal-subtitle"></p>
+      <div class="modal-body" id="modal-body"></div>
+      <button class="btn" onclick="closeModal()">Fechar</button>
+    </div>
+  </div>
+
+<script type="module">
+  import { initializeApp }   from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+  import { getFirestore, collection, getDocs, query, where }
+    from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+
+  const app = initializeApp({
+    apiKey:            "AIzaSyCENpkkb9BxfFllrJAMc11VWxpDnNHlHHM",
+    authDomain:        "enquete-toten-dunada.firebaseapp.com",
+    projectId:         "enquete-toten-dunada",
+    storageBucket:     "enquete-toten-dunada.firebasestorage.app",
+    messagingSenderId: "669359506574",
+    appId:             "1:669359506574:web:a4a214ef48b2531be6f5df"
+  });
+  const db = getFirestore(app);
+
+  const SONGS = [
+    { id: 'anestesiado',    nome: 'Anestesiado'   },
+    { id: 'dois-enganados', nome: 'Dois Enganados' },
+    { id: 'uma-ex',         nome: 'Uma Ex'         },
+    { id: 'imune',          nome: 'Imune'          },
+  ];
+
+  window.carregar = async () => {
+    document.getElementById('status').textContent = 'Atualizando...';
+    const snap = await getDocs(collection(db, 'votos'));
+
+    const counts = {};
+    SONGS.forEach(s => counts[s.id] = 0);
+    snap.forEach(d => {
+      const m = d.data().musica;
+      if (counts[m] !== undefined) counts[m]++;
+    });
+
+    const total    = Object.values(counts).reduce((a, b) => a + b, 0);
+    const maxVotes = Math.max(...Object.values(counts), 1);
+    const sorted   = SONGS.map(s => ({ ...s, count: counts[s.id] }))
+                          .sort((a, b) => b.count - a.count);
+
+    const lista = document.getElementById('lista');
+    lista.innerHTML = '';
+
+    sorted.forEach((s, i) => {
+      const pct = total > 0 ? Math.round((s.count / total) * 100) : 0;
+      const bw  = Math.max(Math.round((s.count / maxVotes) * 100), s.count > 0 ? 5 : 3);
+      const card = document.createElement('div');
+      card.className = 'music-card';
+      card.innerHTML = `
+        <div class="card-top">
+          <span class="song-name">${s.nome}</span>
+          <span class="vote-count">${s.count} voto${s.count !== 1 ? 's' : ''} · ${pct}%</span>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill ${i === 0 && s.count > 0 ? 'gold' : ''} ${s.count === 0 ? 'zero' : ''}"
+               data-w="${bw}" style="width:0%">
+            ${s.count > 0 ? `<span class="bar-pct">${pct}%</span>` : ''}
+          </div>
+        </div>
+        <div class="card-btns">
+          <button class="btn secondary" onclick="listarNomes('${s.id}','${s.nome}')">Listar Nomes</button>
+          <button class="btn" onclick="sortearNome('${s.id}','${s.nome}')">Sortear</button>
+        </div>`;
+      lista.appendChild(card);
+    });
+
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      document.querySelectorAll('.bar-fill').forEach(b => b.style.width = b.dataset.w + '%');
+    }));
+
+    document.getElementById('status').textContent =
+      `${total} voto${total !== 1 ? 's' : ''} registrado${total !== 1 ? 's' : ''}`;
+  };
+
+  window.listarNomes = async (musicaId, musicaNome) => {
+    const snap  = await getDocs(query(collection(db, 'votos'), where('musica', '==', musicaId)));
+    const nomes = snap.docs.map(d => d.data().nome).sort();
+    document.getElementById('modal-title').textContent    = musicaNome;
+    document.getElementById('modal-subtitle').textContent = `${nomes.length} votante${nomes.length !== 1 ? 's' : ''}`;
+    document.getElementById('modal-body').innerHTML = nomes.length === 0
+      ? '<p class="empty">Nenhum voto ainda</p>'
+      : nomes.map(n => `<div class="name-item">${n}</div>`).join('');
+    document.getElementById('modal').classList.add('open');
+  };
+
+  window.sortearNome = async (musicaId, musicaNome) => {
+    const snap  = await getDocs(query(collection(db, 'votos'), where('musica', '==', musicaId)));
+    const nomes = snap.docs.map(d => d.data().nome);
+    document.getElementById('modal-title').textContent    = musicaNome;
+    document.getElementById('modal-subtitle').textContent = 'SORTEADO';
+    document.getElementById('modal-body').innerHTML = nomes.length === 0
+      ? '<p class="empty">Nenhum voto ainda</p>'
+      : `<p class="sorteado">${nomes[Math.floor(Math.random() * nomes.length)]}</p>`;
+    document.getElementById('modal').classList.add('open');
+  };
+
+  window.closeModal  = () => document.getElementById('modal').classList.remove('open');
+  window.fecharModal = (e) => { if (e.target === document.getElementById('modal')) window.closeModal(); };
+
+  // carrega ao abrir
+  carregar();
+</script>
+</body>
+</html>
