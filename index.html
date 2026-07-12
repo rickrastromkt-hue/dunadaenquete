@@ -710,9 +710,13 @@
       <div class="radio-dot"></div>
       <span class="option-text">Uma Ex</span>
     </div>
-    <div class="option-label" onclick="selectOption(this,'Imune')">
+    <div class="option-label" onclick="selectOption(this,'Só Com Ela')">
       <div class="radio-dot"></div>
-      <span class="option-text">Imune</span>
+      <span class="option-text">Só Com Ela</span>
+    </div>
+    <div class="option-label" onclick="selectOption(this,'Saudade Estranha (Du Nada)')">
+      <div class="radio-dot"></div>
+      <span class="option-text">Saudade Estranha (Du Nada)</span>
     </div>
   </div>
   <button class="btn" onclick="showScreen('screen-name')" style="display:flex;align-items:center;justify-content:center;gap:12px;">
@@ -765,10 +769,11 @@
 
   /* ── Músicas (IDs fixos) ────────────────────────────────── */
   const SONGS = [
-    { id: 'anestesiado',    nome: 'Anestesiado'    },
-    { id: 'dois-enganados', nome: 'Dois Enganados'  },
-    { id: 'uma-ex',         nome: 'Uma Ex'          },
-    { id: 'imune',          nome: 'Imune'           },
+    { id: 'anestesiado',       nome: 'Anestesiado'              },
+    { id: 'dois-enganados',    nome: 'Dois Enganados'           },
+    { id: 'uma-ex',            nome: 'Uma Ex'                   },
+    { id: 'so-com-ela',        nome: 'Só Com Ela'               },
+    { id: 'saudade-estranha',  nome: 'Saudade Estranha (Du Nada)' },
   ];
 
   async function seedMusicas() {
